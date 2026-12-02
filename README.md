@@ -31,17 +31,21 @@ The application is containerized using Docker for secure, consistent deployments
 1. Clone the repository
 
 2. Create an environment file:
-   ```
+
+   ```bash
    cp .env.example .env
    ```
-   Edit `.env` with your database and Twilio credentials.
+
+   Edit `.env` with your database and Twilio credentials. Keep this file private; it is ignored by git.
 
 3. Run the deployment script:
-   ```
+
+   ```bash
    sudo ./deploy.sh
    ```
 
 The script will:
+
 - Pull the latest code (if using git)
 - Build and start the Docker containers
 - Set secure permissions for data directories
@@ -59,6 +63,7 @@ sudo ./setup-production.sh --all --domain=yourdomain.com --email=your@email.com
 ```
 
 This sets up:
+
 - HTTPS with Nginx and Let's Encrypt
 - Automated database backups with retention management
 - System monitoring with alerts
@@ -71,17 +76,20 @@ See `DEPLOYMENT_GUIDE.md` for complete details.
 If you prefer to deploy manually:
 
 1. Build the Docker image:
-   ```
+
+   ```bash
    docker build -t volcano-dashboard .
    ```
 
 2. Start the application with docker-compose:
-   ```
+
+   ```bash
    docker-compose up -d
    ```
 
 3. Check logs if needed:
-   ```
+
+   ```bash
    docker-compose logs -f
    ```
 
@@ -102,14 +110,18 @@ For local development:
 
 1. Install Python 3.11+
 2. Install dependencies:
+
+   ```bash
+   pip install uv
+   uv sync --locked
    ```
-   pip install -r requirements.txt
-   ```
+
 3. Set up PostgreSQL database
 4. Create a `.env` file with required credentials
 5. Run the application:
-   ```
-   streamlit run app.py
+
+   ```bash
+   uv run streamlit run app.py
    ```
 
 ## Environment Variables
@@ -117,10 +129,18 @@ For local development:
 The following environment variables are required:
 
 - `PGHOST`, `PGUSER`, `PGPASSWORD`, `PGDATABASE`, `PGPORT`: PostgreSQL connection details
-- `DATABASE_URL`: PostgreSQL connection string
+- `DATABASE_URL`: PostgreSQL connection string; optional locally, where alert subscriptions use `data/alerts.db`
 - `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_PHONE_NUMBER`: For SMS alerts
 - `ANTHROPIC_API_KEY`: Optional for AI features
 
+For local Streamlit development, copy `.streamlit/secrets.toml.example` to `.streamlit/secrets.toml` and enter your Twilio values there. For deployments, set the three Twilio variables as environment secrets. To send a real test message to a number you control, run:
+
+```bash
+python -m scripts.test_twilio_sms +15551234567
+```
+
+Replace the example number with your recipient number in E.164 format. The command sends an actual SMS and requires valid Twilio credentials.
+
 ## License
 
-All rights reserved. This codebase is proprietary and not for distribution.
+All rights reserved. This proprietary codebase is not for distribution.

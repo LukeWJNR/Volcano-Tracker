@@ -7,7 +7,7 @@ st.set_page_config(
     layout="wide",
     menu_items={
         'Get Help': 'https://github.com/openvolcano/data',
-        'About': 'Volcano Monitoring Dashboard providing real-time information about active volcanoes worldwide with InSAR satellite imagery links.'
+        'About': 'Volcano catalog with real-time earthquake observations and links to external monitoring resources.'
     }
 )
 
@@ -173,15 +173,22 @@ col1, col2 = st.columns([3, 2])
 
 with col1:
     st.markdown("""
-    This dashboard displays real-time data about active volcanoes around the world, 
-    sourced from the USGS Volcano Hazards Program. You can explore the map, filter volcanoes, 
-    and access InSAR satellite imagery data for research and monitoring purposes.
+    Explore a volcano catalog alongside real-time earthquake observations and links to external
+    monitoring resources and InSAR satellite imagery.
     """)
+    st.caption(
+        "Volcano catalog: Global Volcanism Program, 2026. [Database] Volcanoes of the World "
+        "(v. 5.4.0; 7 Aug 2026). Distributed by Smithsonian Institution, compiled by Venzke, E."
+    )
+    st.caption(
+        "Monitoring data: USGS earthquake feed (events from the past 7 days). "
+        "Swarm, gas, ash, and deformation overlays are illustrative simulations."
+    )
 
 with col2:
     st.markdown("""
     ### Key Features
-    - 🌎 **Interactive Global Map** with 1,400+ volcanoes
+    - 🌎 **Interactive Global Volcano Map**
     - 🔍 **Region & Name Filtering** for precise research
     - 🛰️ **InSAR Satellite Data** integration for deformation monitoring
     - 📊 **Scientific Visualizations** showing eruption processes
@@ -605,7 +612,9 @@ if st.sidebar.button(f"{notes_icon} My Notes", help="View your volcano notes"):
 st.sidebar.markdown("---")
 st.sidebar.markdown("""
 ### Data Sources
-- Volcano data: [USGS Volcano Hazards Program](https://www.usgs.gov/programs/VHP)
+- Volcano catalog: Global Volcanism Program, 2026. [Database] Volcanoes of the World (v. 5.4.0; 7 Aug 2026). Distributed by Smithsonian Institution, compiled by Venzke, E.
+- Real-time earthquake data: [USGS Earthquake Hazards Program](https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php) (past 7 days)
+- Swarm, gas, ash, and deformation map overlays are illustrative simulations
 - InSAR data: Links to appropriate satellite imagery providers
 - Additional information: [Climate Links - Volcanoes](https://climatelinks.weebly.com/volcanoes.html)
 """)

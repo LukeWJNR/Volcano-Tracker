@@ -333,14 +333,13 @@ def app():
     // Set up the scene, camera, and renderer
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 10000);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    const renderer = new THREE.WebGLRenderer({{ antialias: true, alpha: true }});
     
     // Make sure container exists before proceeding
     const container = document.getElementById("volcano-container");
-    if (!container) {
-        console.error("Volcano container element not found. Cannot initialize 3D visualization.");
-        return;
-    }
+    if (!container) {{
+        throw new Error("Volcano container element not found. Cannot initialize 3D visualization.");
+    }}
     
     const clock = new THREE.Clock();
     
@@ -350,14 +349,14 @@ def app():
     
     // Safely get the selected phase, with fallback
     let currentPhase = "buildup";
-    try {
+    try {{
         const selectedPhaseElement = document.getElementById("selected_phase");
-        if (selectedPhaseElement) {
+        if (selectedPhaseElement) {{
             currentPhase = selectedPhaseElement.value || "buildup";
-        }
-    } catch (e) {
+        }}
+    }} catch (e) {{
         console.log("Error getting selected phase, using default:", e);
-    }
+    }}
     let phaseProgress = 0;
     
     // Optimize for performance based on quality setting
@@ -368,12 +367,12 @@ def app():
     
     // Performance optimization for embedded views
     let isEmbedded = false;
-    try {
+    try {{
         isEmbedded = window !== window.top;
-    } catch (e) {
+    }} catch (e) {{
         // If we can't access window.top due to cross-origin issues, assume we're embedded
         isEmbedded = true;
-    }
+    }}
     
     if (isEmbedded && quality !== 'Ultra') {{
         console.log("Detected embedded view - optimizing performance");

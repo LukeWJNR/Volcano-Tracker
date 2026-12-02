@@ -16,8 +16,9 @@ import sys
 import os
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from utils.api import get_volcano_data, get_volcano_details, get_volcano_by_name
+from utils.twilio_config import get_twilio_credentials
 from utils.alerts import (
-    init_db, subscribe_to_volcano, unsubscribe_from_volcano,
+    USING_LOCAL_ALERT_DB, init_db, subscribe_to_volcano, unsubscribe_from_volcano,
     get_subscriber_volcanoes, send_volcano_alert, get_subscription_plans
 )
 
@@ -26,13 +27,14 @@ init_db()
 
 def app():
     st.title("Volcano Early Warning System")
+    if USING_LOCAL_ALERT_DB:
+        st.info(
+            "Using a local SQLite database for alert subscriptions. "
+            "Set DATABASE_URL to use PostgreSQL in a deployed environment."
+        )
     
     # Check if Twilio credentials are available to show appropriate messages
-    twilio_available = all([
-        os.environ.get("TWILIO_ACCOUNT_SID"),
-        os.environ.get("TWILIO_AUTH_TOKEN"),
-        os.environ.get("TWILIO_PHONE_NUMBER")
-    ])
+    twilio_available = all(get_twilio_credentials())
     
     # Create tabs for different sections
     tab1, tab2, tab3, tab4 = st.tabs([

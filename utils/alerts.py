@@ -7,6 +7,7 @@ when volcanic activity changes or reaches certain thresholds.
 import os
 import smtplib
 import logging
+from pathlib import Path
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from datetime import datetime
@@ -24,7 +25,17 @@ logger = logging.getLogger(__name__)
 # SQLAlchemy setup
 Base = declarative_base()
 DATABASE_URL = os.environ.get("DATABASE_URL")
-engine = create_engine(DATABASE_URL)
+USING_LOCAL_ALERT_DB = not DATABASE_URL
+if USING_LOCAL_ALERT_DB:
+    local_database = Path(__file__).resolve().parents[1] / "data" / "alerts.db"
+    DATABASE_URL = f"sqlite:///{local_database}"
+
+engine_options = (
+    {"connect_args": {"check_same_thread": False}}
+    if DATABASE_URL.startswith("sqlite:")
+    else {}
+)
+engine = create_engine(DATABASE_URL, **engine_options)
 Session = sessionmaker(bind=engine)
 
 # Constants
@@ -133,34 +144,15 @@ def send_sms_alert(recipient_phone: str, message: str) -> bool:
     Returns:
         bool: True if SMS was sent successfully, False otherwise
     """
-    # Check if Twilio credentials are available
-    account_sid = os.environ.get("TWILIO_ACCOUNT_SID")
-    auth_token = os.environ.get("TWILIO_AUTH_TOKEN")
-    from_phone = os.environ.get("TWILIO_PHONE_NUMBER")
-    
-    if not all([account_sid, auth_token, from_phone]):
-        logger.warning("Twilio credentials not found. SMS notification simulated.")
-        logger.info(f"SMS ALERT to {recipient_phone}: {message}")
-        return False
-    
     try:
-        from twilio.rest import Client
-        
-        client = Client(account_sid, auth_token)
-        
-        twilio_message = client.messages.create(
-            body=message,
-            from_=from_phone,
-            to=recipient_phone
-        )
-        
-        logger.info(f"Sent SMS to {recipient_phone}, SID: {twilio_message.sid}")
-        return True
-    except ImportError:
-        logger.error("Twilio library not installed. Use 'pip install twilio'.")
-        return False
+        from utils.send_message import send_twilio_message
+
+        delivered = send_twilio_message(recipient_phone, message)
+        if not delivered:
+            logger.error("Failed to send SMS alert to %s", recipient_phone)
+        return delivered
     except Exception as e:
-        logger.error(f"Failed to send SMS to {recipient_phone}: {str(e)}")
+        logger.error("Failed to send SMS to %s: %s", recipient_phone, e)
         return False
 
 

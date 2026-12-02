@@ -1,10 +1,4 @@
-import os
-
-from twilio.rest import Client
-
-TWILIO_ACCOUNT_SID = os.environ.get("TWILIO_ACCOUNT_SID")
-TWILIO_AUTH_TOKEN = os.environ.get("TWILIO_AUTH_TOKEN")
-TWILIO_PHONE_NUMBER = os.environ.get("TWILIO_PHONE_NUMBER")
+from utils.twilio_config import get_twilio_credentials
 
 
 def send_twilio_message(to_phone_number: str, message: str) -> bool:
@@ -18,34 +12,23 @@ def send_twilio_message(to_phone_number: str, message: str) -> bool:
     Returns:
         bool: True if the message was sent successfully, False otherwise
     """
-    # Check if Twilio credentials are available
-    if not all([TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_PHONE_NUMBER]):
+    account_sid, auth_token, from_phone = get_twilio_credentials()
+    if not all([account_sid, auth_token, from_phone]):
         print("Twilio credentials not configured. Cannot send SMS.")
         return False
     
     try:
-        client = Client(TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN)
+        from twilio.rest import Client
 
-        # Sending the SMS message
-        message = client.messages.create(
-            body=message, from_=TWILIO_PHONE_NUMBER, to=to_phone_number
+        client = Client(account_sid, auth_token)
+
+        sent_message = client.messages.create(
+            body=message, from_=from_phone, to=to_phone_number
         )
 
-        print(f"Message sent with SID: {message.sid}")
+        print(f"Message sent with SID: {sent_message.sid}")
         return True
     
     except Exception as e:
         print(f"Error sending SMS: {str(e)}")
         return False
-
-
-if __name__ == "__main__":
-    # Example usage
-    recipient = "+1234567890"  # Replace with an actual phone number
-    msg = "Test message from Volcano Dashboard Alert System"
-    
-    success = send_twilio_message(recipient, msg)
-    if success:
-        print("Message sent successfully!")
-    else:
-        print("Failed to send message.")
